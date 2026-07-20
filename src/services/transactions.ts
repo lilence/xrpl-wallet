@@ -4,8 +4,13 @@
  * amounts are expressed in drops.
  */
 
+import { type OrderBookLevel } from '../types'
+
 /** Minimal tx JSON. Account is added by the signer/autofill. */
 export type TxJson = Record<string, unknown> & { TransactionType: string }
+
+/** Default price tolerance for market orders (5%). */
+export const MARKET_SLIPPAGE = 0.05
 
 // OfferCreate flags (see xrpl.js OfferCreateFlags).
 export const TF_IMMEDIATE_OR_CANCEL = 0x00020000
@@ -87,4 +92,38 @@ export function buildOfferCreate({ side, amount, total, currency, issuer, type }
     tx.Flags = TF_IMMEDIATE_OR_CANCEL
   }
   return tx
+}
+
+export interface MarketEstimate {
+  /** Token amount that can be filled from the visible book. */
+  fillable: number
+  /** XRP total for the fillable amount at book prices. */
+  total: number
+  /** Volume-weighted average price (XRP per token). */
+  avgPrice: number
+  /** true when the visible book cannot fully fill the requested amount. */
+  partial: boolean
+}
+
+/**
+ * Walk one side of the order book to estimate the XRP total for a market order
+ * of `amount` tokens. Consumes bids when selling and asks when buying; `levels`
+ * must be sorted best-first (bids desc, asks asc), as returned by the service.
+ */
+export function estimateMarketOrder(levels: OrderBookLevel[], amount: number): MarketEstimate {
+  let remaining = amount
+  let total = 0
+  for (const lvl of levels) {
+    if (remaining <= 0) break
+    const take = Math.min(remaining, lvl.amount)
+    total += take * lvl.price
+    remaining -= take
+  }
+  const fillable = amount - Math.max(remaining, 0)
+  return {
+    fillable,
+    total,
+    avgPrice: fillable > 0 ? total / fillable : 0,
+    partial: remaining > 1e-9,
+  }
 }
