@@ -11,7 +11,10 @@ export function PairList() {
   return (
     <div className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-white">Торговые пары</h2>
+        <div>
+          <h2 className="text-lg font-semibold text-white">Торговые пары</h2>
+          <p className="text-xs text-slate-500">Сортировка по числу траст-линий</p>
+        </div>
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}

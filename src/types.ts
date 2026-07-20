@@ -49,6 +49,13 @@ export interface TradingPair {
   trustlines: number
   /** Issuer domain, decoded from hex when read from account_info. */
   domain?: string
+  /**
+   * XRPLMeta curated trust rating (0–3). 3 = well-known/verified issuer,
+   * 0/undefined = unranked. Used to flag likely-reputable (non-scam) tokens.
+   */
+  trustLevel?: number
+  /** Issuer has completed KYC per XRPLMeta. */
+  kyc?: boolean
 }
 
 export interface Balances {
