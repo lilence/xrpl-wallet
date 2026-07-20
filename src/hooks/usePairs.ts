@@ -18,8 +18,8 @@ export function usePairs() {
     fetchTradingPairs(network)
       .then((result) => {
         if (cancelled) return
-        // Ensure descending volume order regardless of API guarantees.
-        setPairs([...result].sort((a, b) => b.volume - a.volume))
+        // Ensure descending trustline order regardless of API guarantees.
+        setPairs([...result].sort((a, b) => b.trustlines - a.trustlines))
       })
       .catch((e: unknown) => {
         if (cancelled) return

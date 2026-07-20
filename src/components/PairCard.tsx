@@ -25,6 +25,10 @@ export function PairCard({ pair, selected, onSelect }: Props) {
     balances?.lines.some((l) => l.currency === pair.currency && l.issuer === pair.issuer),
   )
 
+  // XRPLMeta curates a trust rating (0–3); 3 = well-known/verified issuer.
+  const verified = (pair.trustLevel ?? 0) >= 3
+  const credible = (pair.trustLevel ?? 0) === 2
+
   const handleTrust = async () => {
     setBusy(true)
     try {
@@ -46,12 +50,28 @@ export function PairCard({ pair, selected, onSelect }: Props) {
       }`}
     >
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <span className="truncate text-base font-semibold text-white">{pair.name}</span>
-          <span className="text-sm text-slate-400">Объём: {formatNumber(pair.volume)} XRP</span>
+          {verified && (
+            <span
+              title="Проверенный эмитент (XRPLMeta trust level 3). Не является финансовой гарантией."
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-400 ring-1 ring-emerald-500/30"
+            >
+              ✓ Проверен
+            </span>
+          )}
+          {!verified && credible && (
+            <span
+              title="Известный эмитент (XRPLMeta trust level 2)."
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-400 ring-1 ring-sky-500/30"
+            >
+              Известный
+            </span>
+          )}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
           <span>Траст-линии: {formatNumber(pair.trustlines, 0)}</span>
+          <span>Объём 24ч: {formatNumber(pair.volume)} XRP</span>
           <span>Domain: {domain || '—'}</span>
           <span title={pair.issuer}>Issuer: {shortAddress(pair.issuer)}</span>
         </div>

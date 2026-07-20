@@ -12,8 +12,8 @@ interface XrplMetaToken {
   currency: string
   issuer: string
   meta?: {
-    token?: { name?: string }
-    issuer?: { name?: string; domain?: string }
+    token?: { name?: string; trust_level?: number }
+    issuer?: { name?: string; domain?: string; trust_level?: number; kyc?: boolean }
   }
   metrics?: {
     trustlines?: number
@@ -33,13 +33,13 @@ function toNumber(v: string | number | undefined): number {
 }
 
 /**
- * Fetch trading pairs (token/XRP) sorted by 24h volume, descending.
+ * Fetch trading pairs (token/XRP) sorted by open trustline count, descending.
  * XRPLMeta only tracks Mainnet; on Testnet the list will be empty.
  */
 export async function fetchTradingPairs(network: NetworkId, limit = 50): Promise<TradingPair[]> {
   if (network !== 'mainnet') return []
 
-  const url = `${BASE}/tokens?sort_by=volume_24h&limit=${limit}&offset=0`
+  const url = `${BASE}/tokens?sort_by=trustlines&limit=${limit}&offset=0`
   const res = await fetch(url)
   if (!res.ok) {
     throw new Error(`xrpldata API error: ${res.status} ${res.statusText}`)
@@ -56,6 +56,8 @@ export async function fetchTradingPairs(network: NetworkId, limit = 50): Promise
       volume: toNumber(t.metrics?.volume_24h),
       trustlines: toNumber(t.metrics?.trustlines),
       domain: t.meta?.issuer?.domain,
+      trustLevel: t.meta?.token?.trust_level ?? t.meta?.issuer?.trust_level,
+      kyc: t.meta?.issuer?.kyc,
     }
   })
 }
